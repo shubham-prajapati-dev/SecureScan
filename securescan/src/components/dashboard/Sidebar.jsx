@@ -4,7 +4,6 @@ function Sidebar({ activePage, setActivePage, onHome }) {
   const menuItems = [
     ["⌂", "Dashboard"],
     ["▣", "Scan Files"],
-    ["↗", "Link Scanner"],
     ["◷", "Scan History"],
     ["⁜", "Notifications"],
     ["▤", "Quarantine"],
@@ -19,7 +18,7 @@ function Sidebar({ activePage, setActivePage, onHome }) {
     <aside className="sidebar">
       <div className="sidebar-logo">
         <div className="sidebar-shield">🛡️</div>
-        <div><h2>SecureScan</h2><span>File & Link Scanner</span></div>
+        <div><h2>SecureScan</h2><span>File Scanner</span></div>
       </div>
 
       <div className="sidebar-menu">
