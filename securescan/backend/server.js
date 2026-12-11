@@ -129,6 +129,66 @@ app.post("/api/payment/verify", (req, res) => {
   }
 });
 
+app.post("/api/url-scan", async (req, res) => {
+  try {
+    if (!VIRUSTOTAL_API_KEY) {
+      return res.status(500).json({
+        success: false,
+        message: "VirusTotal API key is not configured on the server.",
+      });
+    }
+
+    const submittedUrl = String(req.body?.url || "").trim();
+    if (!submittedUrl || submittedUrl.length > 2048) {
+      return res.status(400).json({ success: false, message: "Please provide a valid URL." });
+    }
+
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(submittedUrl);
+    } catch {
+      return res.status(400).json({ success: false, message: "Please provide a valid URL." });
+    }
+
+    if (!["http:", "https:"].includes(parsedUrl.protocol) || parsedUrl.username || parsedUrl.password) {
+      return res.status(400).json({
+        success: false,
+        message: "Only HTTP and HTTPS links without embedded credentials are allowed.",
+      });
+    }
+
+    const response = await axios.post(
+      "https://www.virustotal.com/api/v3/urls",
+      new URLSearchParams({ url: parsedUrl.href }).toString(),
+      {
+        headers: {
+          "x-apikey": VIRUSTOTAL_API_KEY,
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        timeout: 30000,
+      }
+    );
+
+    return res.json({
+      success: true,
+      message: "URL submitted successfully.",
+      analysisId: response.data.data.id,
+    });
+  } catch (error) {
+    const status = error.response?.status || 500;
+    const message =
+      error.response?.data?.error?.message ||
+      error.response?.data?.error?.code ||
+      error.message ||
+      "Unable to scan this URL.";
+    console.error("VirusTotal URL scan error:", message);
+    return res.status(status >= 400 && status < 600 ? status : 500).json({
+      success: false,
+      message: `URL scanning failed: ${message}`,
+    });
+  }
+});
+
 app.post("/api/scan", upload.single("file"), async (req, res) => {
   let uploadedPath;
   try {
