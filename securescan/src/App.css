@@ -3184,3 +3184,15 @@ a {
     left: 198px;
   }
 }
+
+
+/* Keep the page heading clear of the floating sidebar toggle. */
+.dashboard-app.sidebar-collapsed .dashboard-header {
+  padding-left: 76px;
+}
+
+@media (max-width: 700px) {
+  .dashboard-app.sidebar-collapsed .dashboard-header {
+    padding-left: 76px;
+  }
+}
