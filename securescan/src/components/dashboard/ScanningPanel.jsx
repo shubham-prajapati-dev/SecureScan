@@ -54,7 +54,7 @@ async function readApiResponse(response, fallbackMessage) {
   return data;
 }
 
-function createAndSaveReport({ file, result, analysisId, scannedAt }) {
+function createAndSaveReport({ file, result, analysisId, scannedAt, engines = [] }) {
   const generatedAt = new Date(scannedAt || Date.now()).toLocaleString();
   const html = buildReportHtml({
     fileName: file?.name || "Unknown file",
@@ -72,6 +72,7 @@ function createAndSaveReport({ file, result, analysisId, scannedAt }) {
     status: Number(result?.malicious || 0) > 0 ? "Threat Detected" : Number(result?.suspicious || 0) > 0 ? "Suspicious" : "Clean",
     malicious: Number(result?.malicious || 0),
     suspicious: Number(result?.suspicious || 0),
+    engines,
     html,
     fileNameOnDisk: `SecureScan-Report-${(file?.name || "scan").replace(/[^a-z0-9._-]/gi, "_")}.html`,
   });
@@ -111,6 +112,7 @@ function ScanningPanel({ selectedFile }) {
         result: savedScan.result,
         analysisId: savedScan.id,
         scannedAt: savedScan.scannedAt,
+        engines: savedScan.engines || [],
       });
       setReport(savedReport);
       return () => { cancelled = true; };
@@ -152,7 +154,7 @@ function ScanningPanel({ selectedFile }) {
               setStatus("Scan complete");
               setResult(scanStats);
               saveScanHistory({ id: historyId, fileName: selectedFile.name, fileSize: selectedFile.size, lastModified: selectedFile.lastModified, scannedAt: completedAt, status: "Completed", progress: 100, result: scanStats, engines });
-              setReport(createAndSaveReport({ file: selectedFile, result: scanStats, analysisId: historyId, scannedAt: completedAt }));
+              setReport(createAndSaveReport({ file: selectedFile, result: scanStats, analysisId: historyId, scannedAt: completedAt, engines }));
               return;
             }
             saveScanHistory({ id: historyId, status: data.status === "queued" ? "Queued" : "Scanning", progress: Math.max(15, Math.min(100, apiProgress)) });
