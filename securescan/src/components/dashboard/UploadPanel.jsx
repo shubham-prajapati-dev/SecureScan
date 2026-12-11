@@ -1,11 +1,19 @@
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 
 function UploadPanel({ onFileSelect }) {
 
   const inputRef = useRef(null);
+  const [isDragging, setIsDragging] = useState(false);
 
   const openFilePicker = () => {
     inputRef.current?.click();
+  };
+
+  const handleDrop = (event) => {
+    event.preventDefault();
+    setIsDragging(false);
+    const file = event.dataTransfer.files?.[0];
+    if (file) onFileSelect(file);
   };
 
   const handleFileChange = (event) => {
@@ -22,8 +30,16 @@ function UploadPanel({ onFileSelect }) {
       <div className="upload-panel">
 
         <div
-          className="upload-area"
+          className={isDragging ? "upload-area upload-area-dragging" : "upload-area"}
           onClick={openFilePicker}
+          onDragEnter={(event) => { event.preventDefault(); setIsDragging(true); }}
+          onDragOver={(event) => { event.preventDefault(); setIsDragging(true); }}
+          onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setIsDragging(false); }}
+          onDrop={handleDrop}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openFilePicker(); } }}
+          style={isDragging ? { borderColor: "#2563eb", background: "#eff6ff", outline: "2px dashed #2563eb", outlineOffset: "-7px" } : undefined}
         >
 
           <div className="cloud-icon">

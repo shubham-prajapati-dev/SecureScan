@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "./Reports.css";
+import { downloadPdfReport } from "../utils/pdfReport";
 import {
   buildReportHtml,
   clearReports,
@@ -33,6 +34,8 @@ function createReportFromScan(scan) {
     status: Number(scan.result?.malicious || 0) > 0 ? "Threat Detected" : Number(scan.result?.suspicious || 0) > 0 ? "Suspicious" : "Clean",
     malicious: Number(scan.result?.malicious || 0),
     suspicious: Number(scan.result?.suspicious || 0),
+    result: scan.result,
+    engines: scan.engines || [],
     html,
     fileNameOnDisk: `SecureScan-Report-${(scan.fileName || "scan").replace(/[^a-z0-9._-]/gi, "_")}.html`,
   };
@@ -136,7 +139,7 @@ function Reports() {
                   <div className="report-name-line"><strong title={report.fileName}>{report.fileName}</strong><span className={`report-status ${report.status.toLowerCase().replaceAll(" ", "-")}`}>{report.status}</span></div>
                   <div className="report-meta"><span>{report.fileSize / 1024 / 1024 < 1 ? `${(report.fileSize / 1024).toFixed(1)} KB` : `${(report.fileSize / 1024 / 1024).toFixed(2)} MB`}</span><span>Generated {report.generatedAt}</span><span>{report.malicious} malicious · {report.suspicious} suspicious</span></div>
                 </div>
-                <div className="report-actions"><button className="report-download-btn" type="button" onClick={() => downloadStoredReport(report)}>↓ Download Report</button><button className="report-delete-btn" type="button" onClick={() => handleDelete(report.id)} aria-label={`Delete report for ${report.fileName}`}>×</button></div>
+                <div className="report-actions"><button className="report-download-btn" type="button" onClick={() => downloadStoredReport(report)}>↓ HTML</button><button className="report-download-btn" type="button" onClick={() => downloadPdfReport({ fileName: report.fileName, fileSize: report.fileSize, result: report.result || { malicious: report.malicious, suspicious: report.suspicious }, analysisId: report.analysisId, generatedAt: report.generatedAt, engines: report.engines || [], scanType: "File" })}>↓ PDF</button><button className="report-delete-btn" type="button" onClick={() => handleDelete(report.id)} aria-label={`Delete report for ${report.fileName}`}>×</button></div>
               </article>
             ))}
           </div>
