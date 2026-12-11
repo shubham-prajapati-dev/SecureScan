@@ -4,7 +4,6 @@ import Sidebar from "../components/dashboard/Sidebar";
 import DashboardHeader from "../components/dashboard/DashboardHeader";
 import DashboardHome from "../dashboardPages/DashboardHome";
 import ScanFiles from "../dashboardPages/ScanFiles";
-import LinkScanner from "../dashboardPages/LinkScanner";
 import ScanHistory from "../dashboardPages/ScanHistory";
 import Notifications from "../dashboardPages/Notifications";
 import Quarantine from "../dashboardPages/Quarantine";
@@ -28,7 +27,6 @@ function DashboardPage({ selectedFile, onFileSelect, onHome }) {
         {showHeader && <DashboardHeader activePage={activePage} onLogin={() => setActivePage("Login")} />}
         {activePage === "Dashboard" && <DashboardHome selectedFile={selectedFile} onFileSelect={onFileSelect} />}
         {activePage === "Scan Files" && <ScanFiles selectedFile={selectedFile} onFileSelect={onFileSelect} />}
-        {activePage === "Link Scanner" && <LinkScanner />}
         {activePage === "Scan History" && <ScanHistory />}
         {activePage === "Notifications" && <Notifications />}
         {activePage === "Quarantine" && <Quarantine />}
