@@ -3,6 +3,7 @@ import "./ScanResult.css";
 import "./ReportButton.css";
 import { quarantineFile } from "../../utils/quarantineStore";
 import { buildReportHtml, saveReport, downloadStoredReport } from "../../utils/reportStore";
+import { downloadPdfReport } from "../../utils/pdfReport";
 
 const API_BASE_URL =
   window.location.hostname === "localhost" ||
@@ -81,6 +82,7 @@ function ScanningPanel({ selectedFile }) {
   const [status, setStatus] = useState("Starting scan...");
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
+  const [engineResults, setEngineResults] = useState([]);
   const [analysisId, setAnalysisId] = useState(null);
   const [report, setReport] = useState(null);
   const [quarantineStatus, setQuarantineStatus] = useState("");
@@ -101,6 +103,7 @@ function ScanningPanel({ selectedFile }) {
       setProgress(100);
       setStatus("Scan already completed — showing saved result");
       setResult(savedScan.result);
+      setEngineResults(Array.isArray(savedScan.engines) ? savedScan.engines : []);
       setAnalysisId(savedScan.id);
       setError("");
       const savedReport = createAndSaveReport({
@@ -119,6 +122,7 @@ function ScanningPanel({ selectedFile }) {
         setStatus("Connecting to SecureScan...");
         setError("");
         setResult(null);
+        setEngineResults([]);
         setReport(null);
         setQuarantineStatus("");
         const formData = new FormData();
@@ -141,11 +145,13 @@ function ScanningPanel({ selectedFile }) {
             setProgress(Math.max(15, Math.min(100, apiProgress)));
             if (data.status === "completed") {
               const scanStats = data.result?.attributes?.stats || null;
+              const engines = Object.entries(data.result?.attributes?.results || {}).map(([engine_name, details]) => ({ engine_name, ...details }));
+              setEngineResults(engines);
               const completedAt = new Date().toISOString();
               setProgress(100);
               setStatus("Scan complete");
               setResult(scanStats);
-              saveScanHistory({ id: historyId, fileName: selectedFile.name, fileSize: selectedFile.size, lastModified: selectedFile.lastModified, scannedAt: completedAt, status: "Completed", progress: 100, result: scanStats });
+              saveScanHistory({ id: historyId, fileName: selectedFile.name, fileSize: selectedFile.size, lastModified: selectedFile.lastModified, scannedAt: completedAt, status: "Completed", progress: 100, result: scanStats, engines });
               setReport(createAndSaveReport({ file: selectedFile, result: scanStats, analysisId: historyId, scannedAt: completedAt }));
               return;
             }
