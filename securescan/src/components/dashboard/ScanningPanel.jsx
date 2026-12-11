@@ -3,6 +3,7 @@ import "./ScanResult.css";
 import "./ReportButton.css";
 import { quarantineFile } from "../../utils/quarantineStore";
 import { buildReportHtml, saveReport, downloadStoredReport } from "../../utils/reportStore";
+import { downloadPdfReport } from "../../utils/pdfReport";
 
 const API_BASE_URL =
   window.location.hostname === "localhost" ||
@@ -53,7 +54,7 @@ async function readApiResponse(response, fallbackMessage) {
   return data;
 }
 
-function createAndSaveReport({ file, result, analysisId, scannedAt }) {
+function createAndSaveReport({ file, result, analysisId, scannedAt, engines = [] }) {
   const generatedAt = new Date(scannedAt || Date.now()).toLocaleString();
   const html = buildReportHtml({
     fileName: file?.name || "Unknown file",
@@ -71,6 +72,8 @@ function createAndSaveReport({ file, result, analysisId, scannedAt }) {
     status: Number(result?.malicious || 0) > 0 ? "Threat Detected" : Number(result?.suspicious || 0) > 0 ? "Suspicious" : "Clean",
     malicious: Number(result?.malicious || 0),
     suspicious: Number(result?.suspicious || 0),
+    result,
+    engines,
     html,
     fileNameOnDisk: `SecureScan-Report-${(file?.name || "scan").replace(/[^a-z0-9._-]/gi, "_")}.html`,
   });
@@ -81,6 +84,7 @@ function ScanningPanel({ selectedFile }) {
   const [status, setStatus] = useState("Starting scan...");
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
+  const [engineResults, setEngineResults] = useState([]);
   const [analysisId, setAnalysisId] = useState(null);
   const [report, setReport] = useState(null);
   const [quarantineStatus, setQuarantineStatus] = useState("");
@@ -101,6 +105,7 @@ function ScanningPanel({ selectedFile }) {
       setProgress(100);
       setStatus("Scan already completed — showing saved result");
       setResult(savedScan.result);
+      setEngineResults(Array.isArray(savedScan.engines) ? savedScan.engines : []);
       setAnalysisId(savedScan.id);
       setError("");
       const savedReport = createAndSaveReport({
@@ -108,6 +113,7 @@ function ScanningPanel({ selectedFile }) {
         result: savedScan.result,
         analysisId: savedScan.id,
         scannedAt: savedScan.scannedAt,
+        engines: savedScan.engines || [],
       });
       setReport(savedReport);
       return () => { cancelled = true; };
@@ -119,6 +125,7 @@ function ScanningPanel({ selectedFile }) {
         setStatus("Connecting to SecureScan...");
         setError("");
         setResult(null);
+        setEngineResults([]);
         setReport(null);
         setQuarantineStatus("");
         const formData = new FormData();
@@ -141,12 +148,14 @@ function ScanningPanel({ selectedFile }) {
             setProgress(Math.max(15, Math.min(100, apiProgress)));
             if (data.status === "completed") {
               const scanStats = data.result?.attributes?.stats || null;
+              const engines = Object.entries(data.result?.attributes?.results || {}).map(([engine_name, details]) => ({ engine_name, ...details }));
+              setEngineResults(engines);
               const completedAt = new Date().toISOString();
               setProgress(100);
               setStatus("Scan complete");
               setResult(scanStats);
-              saveScanHistory({ id: historyId, fileName: selectedFile.name, fileSize: selectedFile.size, lastModified: selectedFile.lastModified, scannedAt: completedAt, status: "Completed", progress: 100, result: scanStats });
-              setReport(createAndSaveReport({ file: selectedFile, result: scanStats, analysisId: historyId, scannedAt: completedAt }));
+              saveScanHistory({ id: historyId, fileName: selectedFile.name, fileSize: selectedFile.size, lastModified: selectedFile.lastModified, scannedAt: completedAt, status: "Completed", progress: 100, result: scanStats, engines });
+              setReport(createAndSaveReport({ file: selectedFile, result: scanStats, analysisId: historyId, scannedAt: completedAt, engines }));
               return;
             }
             saveScanHistory({ id: historyId, status: data.status === "queued" ? "Queued" : "Scanning", progress: Math.max(15, Math.min(100, apiProgress)) });
@@ -191,6 +200,19 @@ function ScanningPanel({ selectedFile }) {
     downloadStoredReport(report);
   };
 
+  const handleDownloadPdf = () => {
+    if (!result || !analysisId) return;
+    downloadPdfReport({
+      fileName: selectedFile?.name,
+      fileSize: selectedFile?.size,
+      result,
+      analysisId,
+      generatedAt: new Date().toLocaleString(),
+      engines: engineResults,
+      scanType: "File",
+    });
+  };
+
   const fileSize = selectedFile ? selectedFile.size / 1024 / 1024 : 0;
   const malicious = Number(result?.malicious || 0);
   const suspicious = Number(result?.suspicious || 0);
@@ -206,7 +228,10 @@ function ScanningPanel({ selectedFile }) {
         {result && report && (
           <div className="scan-report-actions">
             <button className="download-report-btn" type="button" onClick={handleDownloadReport}>
-              ↓&nbsp; Download Report
+              ↓&nbsp; HTML Report
+            </button>
+            <button className="download-report-btn" type="button" onClick={handleDownloadPdf}>
+              ↓&nbsp; PDF Report
             </button>
           </div>
         )}
@@ -230,6 +255,25 @@ function ScanningPanel({ selectedFile }) {
               <div className="result-stat harmless-stat"><span className="result-dot" /><div><strong>{harmless}</strong><small>Harmless</small></div></div>
               <div className="result-stat undetected-stat"><span className="result-dot" /><div><strong>{undetected}</strong><small>Undetected</small></div></div>
             </div>
+            <details style={{ marginTop: "16px", border: "1px solid #e5eaf2", borderRadius: "10px", padding: "12px 14px", background: "#fff" }}>
+              <summary style={{ cursor: "pointer", color: "#344054", fontWeight: 700, fontSize: "13px" }}>
+                Detailed engine results ({engineResults.length})
+              </summary>
+              {engineResults.length ? (
+                <div style={{ overflowX: "auto", marginTop: "10px" }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", minWidth: "460px", fontSize: "12px" }}>
+                    <thead><tr style={{ color: "#667085", textAlign: "left" }}><th style={{ padding: "8px" }}>Security vendor</th><th style={{ padding: "8px" }}>Category</th><th style={{ padding: "8px" }}>Detection</th></tr></thead>
+                    <tbody>{engineResults.map((engine, index) => (
+                      <tr key={engine.engine_name || index} style={{ borderTop: "1px solid #eef2f7" }}>
+                        <td style={{ padding: "8px", color: "#344054", fontWeight: 600 }}>{engine.engine_name || "Unknown engine"}</td>
+                        <td style={{ padding: "8px", color: "#667085" }}>{engine.category || "—"}</td>
+                        <td style={{ padding: "8px", color: engine.category === "malicious" || engine.category === "suspicious" ? "#b42318" : "#475467" }}>{engine.result || "No detection"}</td>
+                      </tr>
+                    ))}</tbody>
+                  </table>
+                </div>
+              ) : <p style={{ color: "#667085", fontSize: "12px" }}>Vendor-level details were not returned for this analysis.</p>}
+            </details>
             {hasThreat && (
               <div className="quarantine-action"><div><strong>Isolate this file</strong><span>Move the scanned file into SecureScan Quarantine storage.</span></div><button type="button" onClick={handleQuarantine} disabled={quarantineStatus === "Quarantining..." || quarantineStatus === "File quarantined successfully"}>{quarantineStatus === "Quarantining..." ? "Quarantining..." : quarantineStatus === "File quarantined successfully" ? "✓ Quarantined" : "Quarantine File"}</button></div>
             )}

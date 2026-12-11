@@ -3120,3 +3120,67 @@ a {
 
 @media (max-width: 850px) { .notification-stats { grid-template-columns:1fr 1fr; } .notifications-hero { padding:22px; } }
 @media (max-width: 600px) { .notification-stats { grid-template-columns:1fr; } .notification-toolbar { align-items:flex-start; } .notification-filters { width:100%; } .notification-filters button { flex:1; } .notification-actions { width:100%; } .notification-actions button { flex:1; } }
+
+
+/* =========================================================
+   COLLAPSIBLE DASHBOARD SIDEBAR
+========================================================= */
+.sidebar {
+  transition: transform 0.28s ease;
+}
+
+.dashboard-main {
+  transition: width 0.28s ease, margin-left 0.28s ease;
+}
+
+.dashboard-app.sidebar-collapsed .sidebar {
+  transform: translateX(-100%);
+}
+
+.dashboard-app.sidebar-collapsed .dashboard-main {
+  width: 100%;
+  margin-left: 0;
+}
+
+.sidebar-toggle {
+  position: fixed;
+  top: 18px;
+  left: 198px;
+  z-index: 80;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #dce5f1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #17345d;
+  font-size: 23px;
+  line-height: 1;
+  box-shadow: 0 4px 14px rgba(15, 35, 65, 0.12);
+  transition: left 0.28s ease, background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.sidebar-toggle:hover {
+  background: #edf4ff;
+  color: #2563eb;
+  transform: translateY(-1px);
+}
+
+.sidebar-toggle.is-closed {
+  left: 18px;
+}
+
+@media (max-width: 700px) {
+  .sidebar {
+    box-shadow: 12px 0 30px rgba(7, 24, 47, 0.22);
+  }
+  .dashboard-app.sidebar-open .dashboard-main {
+    width: 100%;
+    margin-left: 0;
+  }
+  .sidebar-toggle.is-open {
+    left: 198px;
+  }
+}

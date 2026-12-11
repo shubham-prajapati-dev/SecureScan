@@ -17,11 +17,24 @@ import Login from "../dashboardPages/Login";
 
 function DashboardPage({ selectedFile, onFileSelect, onHome }) {
   const [activePage, setActivePage] = useState("Dashboard");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const showHeader = !["Pricing", "Login", "Documentation", "Contact Support"].includes(activePage);
   const openHelp = () => setActivePage("Help & Support");
 
   return (
-    <div className="dashboard-app">
+    <div className={`dashboard-app ${sidebarOpen ? "sidebar-open" : "sidebar-collapsed"}`}>
+      {activePage !== "Login" && (
+        <button
+          type="button"
+          className={`sidebar-toggle ${sidebarOpen ? "is-open" : "is-closed"}`}
+          onClick={() => setSidebarOpen((open) => !open)}
+          aria-label={sidebarOpen ? "Close sidebar" : "Open sidebar"}
+          aria-expanded={sidebarOpen}
+          title={sidebarOpen ? "Close sidebar" : "Open sidebar"}
+        >
+          <span>{sidebarOpen ? "‹" : "☰"}</span>
+        </button>
+      )}
       {activePage !== "Login" && <Sidebar activePage={activePage} setActivePage={setActivePage} onHome={onHome} />}
       <main className={activePage === "Login" ? "dashboard-main login-main" : "dashboard-main"}>
         {showHeader && <DashboardHeader activePage={activePage} onLogin={() => setActivePage("Login")} />}
