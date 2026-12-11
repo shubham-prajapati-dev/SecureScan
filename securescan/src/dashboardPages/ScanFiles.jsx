@@ -112,10 +112,10 @@ function ScanFiles({ selectedFile, onFileSelect }) {
 
   return (
     <div className="individual-page">
-      <h2>Scan Files</h2>
+      <h2>Scan Files & Checks Links</h2>
       <p>
-        Upload a file to scan for malicious
-        code and security threats.
+        
+        
       </p>
 
       <form
