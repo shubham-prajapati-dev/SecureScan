@@ -22,7 +22,11 @@ function ScanHistory() {
       if (event.key === HISTORY_KEY) loadHistory();
     };
     window.addEventListener("storage", handleStorageChange);
-    return () => window.removeEventListener("storage", handleStorageChange);
+    window.addEventListener("securescan-history-updated", loadHistory);
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("securescan-history-updated", loadHistory);
+    };
   }, []);
 
   const clearHistory = () => {
@@ -125,14 +129,14 @@ function ScanHistory() {
 
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", minWidth: "720px" }}>
-              <thead><tr style={{ background: "#f8fafc" }}>{["FILE", "STATUS", "SCAN RESULT", "DATE"].map((heading) => <th key={heading} style={{ textAlign: "left", padding: "13px 20px", color: "#64748b", fontSize: "11px", letterSpacing: ".06em", fontWeight: 700 }}>{heading}</th>)}</tr></thead>
+              <thead><tr style={{ background: "#f8fafc" }}>{["FILE", "STATUS", "SCAN RESULT", "DATE"].map((heading) => <th key={heading} style={{ textAlign: "left", padding: "13px 20px", color: "#64748b", fontSize: "11px", letterSpacing: ".06em", fontWeight: 700 }}>{heading === "FILE" ? "FILE / URL" : heading}</th>)}</tr></thead>
               <tbody>
                 {filteredHistory.map((item) => {
                   const level = getThreatLevel(item);
                   const style = statusStyles[level];
                   return (
                     <tr key={item.id} style={{ borderTop: "1px solid #eef2f7" }}>
-                      <td style={{ padding: "16px 20px" }}><div style={{ display: "flex", alignItems: "center", gap: "12px" }}><div style={{ width: "38px", height: "38px", borderRadius: "10px", background: "#f1f5f9", display: "grid", placeItems: "center", color: "#475569", fontSize: "17px" }}>▤</div><div><strong style={{ display: "block", color: "#1e293b", maxWidth: "290px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.fileName || "Unknown file"}</strong><small style={{ color: "#94a3b8" }}>{((item.fileSize || 0) / 1024 / 1024).toFixed(2)} MB</small></div></div></td>
+                      <td style={{ padding: "16px 20px" }}><div style={{ display: "flex", alignItems: "center", gap: "12px" }}><div style={{ width: "38px", height: "38px", borderRadius: "10px", background: "#f1f5f9", display: "grid", placeItems: "center", color: "#475569", fontSize: "17px" }}>▤</div><div><strong style={{ display: "block", color: "#1e293b", maxWidth: "290px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.fileName || "Unknown file"}</strong><small style={{ color: "#94a3b8" }}>{item.type === "URL" ? "Website link" : `${((item.fileSize || 0) / 1024 / 1024).toFixed(2)} MB`}</small></div></div></td>
                       <td style={{ padding: "16px 20px" }}><span style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: style.background, color: style.color, border: `1px solid ${style.border}`, borderRadius: "999px", padding: "6px 10px", fontSize: "12px", fontWeight: 700 }}><span>{style.icon}</span>{getStatusLabel(item)}</span></td>
                       <td style={{ padding: "16px 20px", color: "#475569", fontSize: "13px" }}><strong>{getResultText(item)}</strong>{item.result && <div style={{ marginTop: "4px", color: "#94a3b8", fontSize: "12px" }}>Harmless: {item.result.harmless || 0} · Undetected: {item.result.undetected || 0}</div>}</td>
                       <td style={{ padding: "16px 20px", color: "#64748b", fontSize: "13px", whiteSpace: "nowrap" }}>{item.scannedAt ? new Date(item.scannedAt).toLocaleString() : "-"}</td>
