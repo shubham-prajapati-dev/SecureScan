@@ -274,6 +274,18 @@ function ScanFiles({ selectedFile, onFileSelect }) {
                     </div>
                   ))}
                 </div>
+                <details style={{ marginTop: "12px", padding: "10px 12px", border: "1px solid #e5eaf2", borderRadius: "9px", background: "#fff" }}>
+                  <summary style={{ cursor: "pointer", color: "#344054", fontWeight: 650, fontSize: "12px" }}>Detailed engine results ({urlResult.engines?.length || 0})</summary>
+                  <div style={{ maxHeight: "230px", overflow: "auto", marginTop: "8px" }}>
+                    {(urlResult.engines || []).map((engine, index) => (
+                      <div key={engine.engine_name || index} style={{ display: "flex", justifyContent: "space-between", gap: "12px", padding: "7px 0", borderTop: "1px solid #eef2f7", fontSize: "12px" }}>
+                        <strong style={{ color: "#344054" }}>{engine.engine_name || "Security vendor"}</strong>
+                        <span style={{ color: engine.category === "malicious" || engine.category === "suspicious" ? "#b42318" : "#667085" }}>{engine.result || engine.category || "No detection"}</span>
+                      </div>
+                    ))}
+                    {!urlResult.engines?.length && <p style={{ color: "#667085", fontSize: "12px" }}>Vendor-level details were not returned.</p>}
+                  </div>
+                </details>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "wrap", marginTop: "11px" }}>
                   <p style={{ margin: 0, color: "#667085", fontSize: "12px", lineHeight: 1.5, flex: "1 1 260px" }}>
                     A clean result does not guarantee that a link is completely safe. Avoid opening links you do not trust.
