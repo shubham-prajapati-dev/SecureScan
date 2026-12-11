@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import UploadPanel from "../components/dashboard/UploadPanel";
 import ScanningPanel from "../components/dashboard/ScanningPanel";
+import PhishingEmailAnalyzer from "../components/dashboard/PhishingEmailAnalyzer";
+import { downloadPdfReport } from "../utils/pdfReport";
 
 const API_BASE_URL =
   window.location.hostname === "localhost" ||
@@ -72,18 +74,45 @@ function ScanFiles({ selectedFile, onFileSelect }) {
           const stats = statusData.result?.attributes?.stats || {};
           const malicious = Number(stats.malicious || 0);
           const suspicious = Number(stats.suspicious || 0);
-          setUrlResult({
+          const engines = Object.entries(statusData.result?.attributes?.results || {}).map(([engine_name, details]) => ({ engine_name, ...details }));
+          const completedResult = {
             malicious,
             suspicious,
             harmless: Number(stats.harmless || 0),
             undetected: Number(stats.undetected || 0),
+            engines,
             verdict: malicious > 0
               ? "Malicious link detected"
               : suspicious > 0
                 ? "Suspicious link"
                 : "No threats detected",
             dangerous: malicious > 0 || suspicious > 0,
-          });
+            analysisId: submitted.analysisId,
+          };
+          setUrlResult(completedResult);
+          try {
+            const history = JSON.parse(localStorage.getItem("securescan_scan_history") || "[]");
+            const entry = {
+              id: submitted.analysisId,
+              type: "URL",
+              fileName: parsedUrl.href,
+              url: parsedUrl.href,
+              fileSize: 0,
+              scannedAt: new Date().toISOString(),
+              status: "Completed",
+              progress: 100,
+              result: { malicious, suspicious, harmless: Number(stats.harmless || 0), undetected: Number(stats.undetected || 0) },
+              engines,
+            };
+            const existing = Array.isArray(history) ? history : [];
+            const index = existing.findIndex((item) => item.id === entry.id);
+            if (index >= 0) existing[index] = { ...existing[index], ...entry };
+            else existing.unshift(entry);
+            localStorage.setItem("securescan_scan_history", JSON.stringify(existing.slice(0, 100)));
+            window.dispatchEvent(new Event("securescan-history-updated"));
+          } catch (storageError) {
+            console.error("Unable to save URL scan history:", storageError);
+          }
           setUrlMessage("");
           completed = true;
           break;
@@ -245,9 +274,12 @@ function ScanFiles({ selectedFile, onFileSelect }) {
                     </div>
                   ))}
                 </div>
-                <p style={{ margin: "11px 0 0", color: "#667085", fontSize: "12px", lineHeight: 1.5 }}>
-                  A clean result does not guarantee that a link is completely safe. Avoid opening links you do not trust.
-                </p>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "wrap", marginTop: "11px" }}>
+                  <p style={{ margin: 0, color: "#667085", fontSize: "12px", lineHeight: 1.5, flex: "1 1 260px" }}>
+                    A clean result does not guarantee that a link is completely safe. Avoid opening links you do not trust.
+                  </p>
+                  <button type="button" onClick={() => downloadPdfReport({ fileName: url, result: urlResult, analysisId: urlResult.analysisId, generatedAt: new Date().toLocaleString(), engines: urlResult.engines, scanType: "URL" })} style={{ border: 0, borderRadius: "8px", padding: "9px 12px", background: "#244fbe", color: "#fff", fontWeight: 700, cursor: "pointer", fontSize: "12px" }}>↓ Download PDF</button>
+                </div>
               </div>
             )}
           </form>
@@ -259,6 +291,8 @@ function ScanFiles({ selectedFile, onFileSelect }) {
       {selectedFile && (
         <ScanningPanel selectedFile={selectedFile} />
       )}
+
+      <PhishingEmailAnalyzer />
     </div>
   );
 }
