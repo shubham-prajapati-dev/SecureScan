@@ -3145,7 +3145,7 @@ a {
 .sidebar-toggle {
   position: fixed;
   top: 18px;
-  left: 258px;
+  left: 198px;
   z-index: 80;
   width: 36px;
   height: 36px;
@@ -3181,6 +3181,6 @@ a {
     margin-left: 0;
   }
   .sidebar-toggle.is-open {
-    left: 258px;
+    left: 198px;
   }
 }
