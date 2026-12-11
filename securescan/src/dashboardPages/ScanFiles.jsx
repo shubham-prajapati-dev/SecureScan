@@ -112,102 +112,147 @@ function ScanFiles({ selectedFile, onFileSelect }) {
 
   return (
     <div className="individual-page">
-      <h2>Scan Files</h2>
-      <p>
-        Upload a file to scan for malicious
-        code and security threats.
-      </p>
-
-      <form
-        onSubmit={checkUrl}
-        style={{
-          border: "1px solid #d9dee8",
-          borderRadius: "10px",
-          padding: "16px",
-          marginBottom: "20px",
-          background: "#fff",
-        }}
-      >
-        <label
-          htmlFor="securescan-url-input"
-          style={{ display: "block", fontWeight: 600, marginBottom: "10px" }}
-        >
-          Check a suspicious link
-        </label>
-        <div style={{ display: "flex", gap: "10px", alignItems: "stretch" }}>
-          <input
-            id="securescan-url-input"
-            type="url"
-            value={url}
-            onChange={(event) => setUrl(event.target.value)}
-            placeholder="Paste URL here (https://example.com)"
-            disabled={urlLoading}
-            required
-            style={{
-              flex: 1,
-              minWidth: 0,
-              height: "44px",
-              boxSizing: "border-box",
-              border: "1px solid #cfd5df",
-              borderRadius: "7px",
-              padding: "0 12px",
-              font: "inherit",
-              outlineOffset: "2px",
-            }}
-          />
-          <button
-            type="submit"
-            disabled={urlLoading || !url.trim()}
-            style={{
-              minWidth: "112px",
-              padding: "0 18px",
-              border: 0,
-              borderRadius: "7px",
-              background: urlLoading ? "#8b95a5" : "#2457d6",
-              color: "#fff",
-              fontWeight: 600,
-              cursor: urlLoading ? "wait" : "pointer",
-            }}
-          >
-            {urlLoading ? "Checking..." : "Check Link"}
-          </button>
-        </div>
-
-        {urlMessage && (
-          <p role="status" style={{ margin: "10px 0 0", color: "#526078", fontSize: "13px" }}>
-            {urlMessage}
-          </p>
-        )}
-        {urlError && (
-          <p role="alert" style={{ margin: "10px 0 0", color: "#c62828", fontSize: "13px" }}>
-            {urlError}
-          </p>
-        )}
-        {urlResult && (
-          <div
-            style={{
-              marginTop: "14px",
-              padding: "12px",
-              borderRadius: "7px",
-              border: `1px solid ${urlResult.dangerous ? "#e6b5b5" : "#b8d9c2"}`,
-              background: urlResult.dangerous ? "#fff6f6" : "#f4fbf6",
-            }}
-          >
-            <strong style={{ display: "block", marginBottom: "8px", color: urlResult.dangerous ? "#b42318" : "#187443" }}>
-              {urlResult.verdict}
-            </strong>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "14px", fontSize: "13px", color: "#344054" }}>
-              <span>Malicious: <b>{urlResult.malicious}</b></span>
-              <span>Suspicious: <b>{urlResult.suspicious}</b></span>
-              <span>Harmless: <b>{urlResult.harmless}</b></span>
-              <span>Undetected: <b>{urlResult.undetected}</b></span>
-            </div>
-            <p style={{ margin: "9px 0 0", color: "#667085", fontSize: "12px" }}>
-              A clean result does not guarantee that a link is completely safe. Avoid opening links you do not trust.
+      <div style={{ marginBottom: "22px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "11px", marginBottom: "7px" }}>
+          <div style={{ width: "42px", height: "42px", borderRadius: "12px", display: "grid", placeItems: "center", background: "#eaf0ff", color: "#2457d6", fontSize: "21px" }}>
+            <span aria-hidden="true">⌁</span>
+          </div>
+          <div>
+            <h2 style={{ margin: 0 }}>Scan Files</h2>
+            <p style={{ margin: "4px 0 0", color: "#667085", fontSize: "14px" }}>
+              Check files and links before they put your device at risk.
             </p>
           </div>
-        )}
-      </form>
+        </div>
+      </div>
+
+      <section
+        aria-labelledby="link-check-title"
+        style={{
+          position: "relative",
+          overflow: "hidden",
+          border: "1px solid #dbe4f2",
+          borderRadius: "16px",
+          padding: "20px",
+          marginBottom: "22px",
+          background: "linear-gradient(135deg, #f8faff 0%, #ffffff 58%, #f1f5ff 100%)",
+          boxShadow: "0 8px 24px rgba(28, 56, 112, 0.06)",
+        }}
+      >
+        <div aria-hidden="true" style={{ position: "absolute", width: "180px", height: "180px", borderRadius: "50%", background: "rgba(64, 111, 230, 0.06)", right: "-65px", top: "-95px", pointerEvents: "none" }} />
+        <div style={{ position: "relative" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "wrap", marginBottom: "17px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "11px" }}>
+              <div style={{ width: "44px", height: "44px", flexShrink: 0, borderRadius: "13px", display: "grid", placeItems: "center", background: "#e8efff", color: "#2457d6", fontSize: "22px" }} aria-hidden="true">
+                🛡
+              </div>
+              <div>
+                <h3 id="link-check-title" style={{ margin: 0, color: "#172b4d", fontSize: "17px", fontWeight: 700 }}>
+                  Suspicious Link Scanner
+                </h3>
+                <p style={{ margin: "4px 0 0", color: "#667085", fontSize: "13px" }}>
+                  Scan a URL with the VirusTotal threat intelligence network.
+                </p>
+              </div>
+            </div>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", border: "1px solid #cfe7d8", borderRadius: "999px", padding: "6px 10px", background: "#f0faf4", color: "#187443", fontSize: "11px", fontWeight: 700, letterSpacing: "0.04em", whiteSpace: "nowrap" }}>
+              <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "#20a464" }} />
+              THREAT CHECK
+            </span>
+          </div>
+
+          <form onSubmit={checkUrl}>
+            <label htmlFor="securescan-url-input" style={{ display: "block", marginBottom: "8px", color: "#344054", fontSize: "13px", fontWeight: 650 }}>
+              Enter the website address
+            </label>
+            <div style={{ display: "flex", gap: "10px", alignItems: "stretch", flexWrap: "wrap" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "9px", flex: "1 1 260px", minWidth: 0, height: "48px", boxSizing: "border-box", border: "1px solid #cbd5e1", borderRadius: "10px", padding: "0 13px", background: "#fff", boxShadow: "inset 0 1px 2px rgba(16, 24, 40, 0.03)" }}>
+                <span aria-hidden="true" style={{ color: "#8290a5", fontSize: "17px" }}>↗</span>
+                <input
+                  id="securescan-url-input"
+                  type="url"
+                  value={url}
+                  onChange={(event) => setUrl(event.target.value)}
+                  placeholder="https://example.com"
+                  disabled={urlLoading}
+                  required
+                  style={{ flex: 1, minWidth: 0, height: "100%", border: 0, outline: 0, background: "transparent", color: "#1d2939", font: "inherit", fontSize: "14px" }}
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={urlLoading || !url.trim()}
+                style={{
+                  minWidth: "142px",
+                  height: "48px",
+                  padding: "0 18px",
+                  border: 0,
+                  borderRadius: "10px",
+                  background: urlLoading || !url.trim() ? "#91a2c7" : "linear-gradient(135deg, #315fda, #2449b8)",
+                  color: "#fff",
+                  fontWeight: 700,
+                  fontSize: "13px",
+                  letterSpacing: "0.01em",
+                  cursor: urlLoading || !url.trim() ? "not-allowed" : "pointer",
+                  boxShadow: urlLoading || !url.trim() ? "none" : "0 5px 12px rgba(36, 73, 184, 0.2)",
+                  transition: "transform 160ms ease, box-shadow 160ms ease",
+                }}
+              >
+                {urlLoading ? "Checking..." : "⌕  Scan Link"}
+              </button>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: "7px", marginTop: "10px", color: "#7a879b", fontSize: "12px" }}>
+              <span aria-hidden="true">🔒</span>
+              Only the URL is submitted for analysis. Do not enter passwords or private information.
+            </div>
+
+            {urlMessage && (
+              <p role="status" style={{ margin: "13px 0 0", padding: "10px 12px", borderRadius: "8px", background: "#eef4ff", color: "#3157a5", fontSize: "13px" }}>
+                <span aria-hidden="true">⏳ </span>{urlMessage}
+              </p>
+            )}
+            {urlError && (
+              <p role="alert" style={{ margin: "13px 0 0", padding: "10px 12px", borderRadius: "8px", background: "#fff1f1", color: "#b42318", fontSize: "13px" }}>
+                {urlError}
+              </p>
+            )}
+            {urlResult && (
+              <div
+                style={{
+                  marginTop: "16px",
+                  padding: "15px",
+                  borderRadius: "11px",
+                  border: `1px solid ${urlResult.dangerous ? "#f0c5c5" : "#b8dfc7"}`,
+                  background: urlResult.dangerous ? "#fff7f6" : "#f4fbf6",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: "9px", marginBottom: "12px" }}>
+                  <span aria-hidden="true" style={{ fontSize: "20px" }}>{urlResult.dangerous ? "⚠️" : "✓"}</span>
+                  <strong style={{ color: urlResult.dangerous ? "#b42318" : "#187443", fontSize: "14px" }}>
+                    {urlResult.verdict}
+                  </strong>
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(105px, 1fr))", gap: "8px" }}>
+                  {[
+                    ["Malicious", urlResult.malicious, "#b42318"],
+                    ["Suspicious", urlResult.suspicious, "#b54708"],
+                    ["Harmless", urlResult.harmless, "#187443"],
+                    ["Undetected", urlResult.undetected, "#475467"],
+                  ].map(([label, count, color]) => (
+                    <div key={label} style={{ padding: "10px", borderRadius: "8px", background: "#ffffff", border: "1px solid rgba(16, 24, 40, 0.07)" }}>
+                      <div style={{ color: "#667085", fontSize: "11px", marginBottom: "4px" }}>{label}</div>
+                      <strong style={{ color, fontSize: "19px", fontVariantNumeric: "tabular-nums" }}>{count}</strong>
+                    </div>
+                  ))}
+                </div>
+                <p style={{ margin: "11px 0 0", color: "#667085", fontSize: "12px", lineHeight: 1.5 }}>
+                  A clean result does not guarantee that a link is completely safe. Avoid opening links you do not trust.
+                </p>
+              </div>
+            )}
+          </form>
+        </div>
+      </section>
 
       <UploadPanel onFileSelect={onFileSelect} />
 
