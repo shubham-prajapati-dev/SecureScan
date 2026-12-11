@@ -197,6 +197,19 @@ function ScanningPanel({ selectedFile }) {
     downloadStoredReport(report);
   };
 
+  const handleDownloadPdf = () => {
+    if (!result || !analysisId) return;
+    downloadPdfReport({
+      fileName: selectedFile?.name,
+      fileSize: selectedFile?.size,
+      result,
+      analysisId,
+      generatedAt: new Date().toLocaleString(),
+      engines: engineResults,
+      scanType: "File",
+    });
+  };
+
   const fileSize = selectedFile ? selectedFile.size / 1024 / 1024 : 0;
   const malicious = Number(result?.malicious || 0);
   const suspicious = Number(result?.suspicious || 0);
@@ -212,7 +225,10 @@ function ScanningPanel({ selectedFile }) {
         {result && report && (
           <div className="scan-report-actions">
             <button className="download-report-btn" type="button" onClick={handleDownloadReport}>
-              ↓&nbsp; Download Report
+              ↓&nbsp; HTML Report
+            </button>
+            <button className="download-report-btn" type="button" onClick={handleDownloadPdf}>
+              ↓&nbsp; PDF Report
             </button>
           </div>
         )}
