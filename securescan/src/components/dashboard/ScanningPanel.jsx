@@ -72,6 +72,7 @@ function createAndSaveReport({ file, result, analysisId, scannedAt, engines = []
     status: Number(result?.malicious || 0) > 0 ? "Threat Detected" : Number(result?.suspicious || 0) > 0 ? "Suspicious" : "Clean",
     malicious: Number(result?.malicious || 0),
     suspicious: Number(result?.suspicious || 0),
+    result,
     engines,
     html,
     fileNameOnDisk: `SecureScan-Report-${(file?.name || "scan").replace(/[^a-z0-9._-]/gi, "_")}.html`,
