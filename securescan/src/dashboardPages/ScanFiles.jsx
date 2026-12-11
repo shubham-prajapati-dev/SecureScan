@@ -141,100 +141,6 @@ function ScanFiles({ selectedFile, onFileSelect }) {
 
   return (
     <div className="individual-page">
-<<<<<<< HEAD
-      <h2>Scan Files & Checks Links</h2>
-      <p>
-        
-        
-      </p>
-
-      <form
-        onSubmit={checkUrl}
-        style={{
-          border: "1px solid #d9dee8",
-          borderRadius: "10px",
-          padding: "16px",
-          marginBottom: "20px",
-          background: "#fff",
-        }}
-      >
-        <label
-          htmlFor="securescan-url-input"
-          style={{ display: "block", fontWeight: 600, marginBottom: "10px" }}
-        >
-          Check a suspicious link
-        </label>
-        <div style={{ display: "flex", gap: "10px", alignItems: "stretch" }}>
-          <input
-            id="securescan-url-input"
-            type="url"
-            value={url}
-            onChange={(event) => setUrl(event.target.value)}
-            placeholder="Paste URL here (https://example.com)"
-            disabled={urlLoading}
-            required
-            style={{
-              flex: 1,
-              minWidth: 0,
-              height: "44px",
-              boxSizing: "border-box",
-              border: "1px solid #cfd5df",
-              borderRadius: "7px",
-              padding: "0 12px",
-              font: "inherit",
-              outlineOffset: "2px",
-            }}
-          />
-          <button
-            type="submit"
-            disabled={urlLoading || !url.trim()}
-            style={{
-              minWidth: "112px",
-              padding: "0 18px",
-              border: 0,
-              borderRadius: "7px",
-              background: urlLoading ? "#8b95a5" : "#2457d6",
-              color: "#fff",
-              fontWeight: 600,
-              cursor: urlLoading ? "wait" : "pointer",
-            }}
-          >
-            {urlLoading ? "Checking..." : "Check Link"}
-          </button>
-        </div>
-
-        {urlMessage && (
-          <p role="status" style={{ margin: "10px 0 0", color: "#526078", fontSize: "13px" }}>
-            {urlMessage}
-          </p>
-        )}
-        {urlError && (
-          <p role="alert" style={{ margin: "10px 0 0", color: "#c62828", fontSize: "13px" }}>
-            {urlError}
-          </p>
-        )}
-        {urlResult && (
-          <div
-            style={{
-              marginTop: "14px",
-              padding: "12px",
-              borderRadius: "7px",
-              border: `1px solid ${urlResult.dangerous ? "#e6b5b5" : "#b8d9c2"}`,
-              background: urlResult.dangerous ? "#fff6f6" : "#f4fbf6",
-            }}
-          >
-            <strong style={{ display: "block", marginBottom: "8px", color: urlResult.dangerous ? "#b42318" : "#187443" }}>
-              {urlResult.verdict}
-            </strong>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "14px", fontSize: "13px", color: "#344054" }}>
-              <span>Malicious: <b>{urlResult.malicious}</b></span>
-              <span>Suspicious: <b>{urlResult.suspicious}</b></span>
-              <span>Harmless: <b>{urlResult.harmless}</b></span>
-              <span>Undetected: <b>{urlResult.undetected}</b></span>
-            </div>
-            <p style={{ margin: "9px 0 0", color: "#667085", fontSize: "12px" }}>
-              A clean result does not guarantee that a link is completely safe. Avoid opening links you do not trust.
-=======
       <div style={{ marginBottom: "22px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "11px", marginBottom: "7px" }}>
           <div style={{ width: "42px", height: "42px", borderRadius: "12px", display: "grid", placeItems: "center", background: "#eaf0ff", color: "#2457d6", fontSize: "21px" }}>
@@ -244,7 +150,6 @@ function ScanFiles({ selectedFile, onFileSelect }) {
             <h2 style={{ margin: 0 }}>Scan Files</h2>
             <p style={{ margin: "4px 0 0", color: "#667085", fontSize: "14px" }}>
               Check files and links before they put your device at risk.
->>>>>>> 36072a01569f81da40d64912ab8655c3136f7720
             </p>
           </div>
         </div>
