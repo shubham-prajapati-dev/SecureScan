@@ -32,7 +32,7 @@ function DashboardPage({ selectedFile, onFileSelect, onHome }) {
           aria-expanded={sidebarOpen}
           title={sidebarOpen ? "Close sidebar" : "Open sidebar"}
         >
-          <span>{sidebarOpen ? "‹" : "☰"}</span>
+          <span>{sidebarOpen ? "☰" : "☰"}</span>
         </button>
       )}
       {activePage !== "Login" && <Sidebar activePage={activePage} setActivePage={setActivePage} onHome={onHome} />}
