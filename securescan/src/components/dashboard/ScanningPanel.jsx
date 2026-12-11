@@ -252,6 +252,25 @@ function ScanningPanel({ selectedFile }) {
               <div className="result-stat harmless-stat"><span className="result-dot" /><div><strong>{harmless}</strong><small>Harmless</small></div></div>
               <div className="result-stat undetected-stat"><span className="result-dot" /><div><strong>{undetected}</strong><small>Undetected</small></div></div>
             </div>
+            <details style={{ marginTop: "16px", border: "1px solid #e5eaf2", borderRadius: "10px", padding: "12px 14px", background: "#fff" }}>
+              <summary style={{ cursor: "pointer", color: "#344054", fontWeight: 700, fontSize: "13px" }}>
+                Detailed engine results ({engineResults.length})
+              </summary>
+              {engineResults.length ? (
+                <div style={{ overflowX: "auto", marginTop: "10px" }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", minWidth: "460px", fontSize: "12px" }}>
+                    <thead><tr style={{ color: "#667085", textAlign: "left" }}><th style={{ padding: "8px" }}>Security vendor</th><th style={{ padding: "8px" }}>Category</th><th style={{ padding: "8px" }}>Detection</th></tr></thead>
+                    <tbody>{engineResults.map((engine, index) => (
+                      <tr key={engine.engine_name || index} style={{ borderTop: "1px solid #eef2f7" }}>
+                        <td style={{ padding: "8px", color: "#344054", fontWeight: 600 }}>{engine.engine_name || "Unknown engine"}</td>
+                        <td style={{ padding: "8px", color: "#667085" }}>{engine.category || "—"}</td>
+                        <td style={{ padding: "8px", color: engine.category === "malicious" || engine.category === "suspicious" ? "#b42318" : "#475467" }}>{engine.result || "No detection"}</td>
+                      </tr>
+                    ))}</tbody>
+                  </table>
+                </div>
+              ) : <p style={{ color: "#667085", fontSize: "12px" }}>Vendor-level details were not returned for this analysis.</p>}
+            </details>
             {hasThreat && (
               <div className="quarantine-action"><div><strong>Isolate this file</strong><span>Move the scanned file into SecureScan Quarantine storage.</span></div><button type="button" onClick={handleQuarantine} disabled={quarantineStatus === "Quarantining..." || quarantineStatus === "File quarantined successfully"}>{quarantineStatus === "Quarantining..." ? "Quarantining..." : quarantineStatus === "File quarantined successfully" ? "✓ Quarantined" : "Quarantine File"}</button></div>
             )}
