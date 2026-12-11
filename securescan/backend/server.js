@@ -171,4 +171,45 @@ app.get("/api/scan/:analysisId", async (req, res) => {
   }
 });
 
+
+app.post("/api/url-scan", async (req, res) => {
+  try {
+    if (!VIRUSTOTAL_API_KEY) return res.status(500).json({ success: false, message: "VirusTotal API key is not configured on the server." });
+    const submittedUrl = typeof req.body?.url === "string" ? req.body.url.trim() : "";
+    let parsedUrl;
+    try { parsedUrl = new URL(submittedUrl); } catch { return res.status(400).json({ success: false, message: "Please provide a valid website URL." }); }
+    if (!["http:", "https:"].includes(parsedUrl.protocol) || !parsedUrl.hostname || parsedUrl.username || parsedUrl.password) {
+      return res.status(400).json({ success: false, message: "Only valid HTTP and HTTPS URLs are supported." });
+    }
+    const params = new URLSearchParams({ url: parsedUrl.href });
+    const response = await axios.post("https://www.virustotal.com/api/v3/urls", params.toString(), {
+      headers: { "content-type": "application/x-www-form-urlencoded", "x-apikey": VIRUSTOTAL_API_KEY },
+      timeout: 30000,
+    });
+    return res.json({ success: true, message: "URL submitted successfully.", analysisId: response.data.data.id });
+  } catch (error) {
+    const status = error.response?.status || 500;
+    const vtMessage = error.response?.data?.error?.message || error.response?.data?.error?.code || error.message;
+    console.error("VirusTotal URL scan error:", vtMessage);
+    return res.status(status >= 400 && status < 600 ? status : 500).json({ success: false, message: `Link scanning failed: ${vtMessage}` });
+  }
+});
+
+app.get("/api/url-scan/:analysisId", async (req, res) => {
+  try {
+    if (!VIRUSTOTAL_API_KEY) return res.status(500).json({ success: false, message: "VirusTotal API key is not configured on the server." });
+    const response = await axios.get(`https://www.virustotal.com/api/v3/analyses/${encodeURIComponent(req.params.analysisId)}`, {
+      headers: { "x-apikey": VIRUSTOTAL_API_KEY },
+      timeout: 30000,
+    });
+    const data = response.data.data;
+    return res.json({ success: true, status: data.attributes.status, progress: data.attributes.progress || 0, result: data });
+  } catch (error) {
+    const status = error.response?.status || 500;
+    const vtMessage = error.response?.data?.error?.message || error.response?.data?.error?.code || error.message;
+    console.error("VirusTotal URL status error:", vtMessage);
+    return res.status(status >= 400 && status < 600 ? status : 500).json({ success: false, message: `Unable to get link scan status: ${vtMessage}` });
+  }
+});
+
 app.listen(PORT, () => console.log(`SecureScan backend running on port ${PORT}`));
