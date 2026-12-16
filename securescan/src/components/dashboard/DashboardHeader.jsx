@@ -4,7 +4,7 @@ import "./DashboardTheme.css";
 
 const NOTIFICATIONS_KEY = "securescan_notifications";
 const HISTORY_KEY = "securescan_scan_history";
-const THEME_KEY = "securescan_theme";
+
 
 function getHistoryNotifications() {
   try {
@@ -48,10 +48,9 @@ function formatTime(dateValue) {
   return `${days} day${days === 1 ? "" : "s"} ago`;
 }
 
-function DashboardHeader({ activePage, onLogin }) {
+function DashboardHeader({ activePage, onLogin, darkMode, toggleDarkMode }) {
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState([]);
-  const [darkMode, setDarkMode] = useState(() => localStorage.getItem(THEME_KEY) === "dark");
   const loadNotifications = () => setNotifications(getNotifications());
 
   useEffect(() => {
@@ -69,10 +68,6 @@ function DashboardHeader({ activePage, onLogin }) {
     };
   }, []);
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("securescan-dark", darkMode);
-    localStorage.setItem(THEME_KEY, darkMode ? "dark" : "light");
-  }, [darkMode]);
 
   const unread = notifications.filter((item) => !item.read).length;
   const visibleNotifications = useMemo(() => notifications.slice(0, 3), [notifications]);
@@ -93,7 +88,7 @@ function DashboardHeader({ activePage, onLogin }) {
             <button className="view-all-notifications" type="button" onClick={() => setShowNotifications(false)}>View all →</button>
           </div>}
         </div>
-        <button className="header-theme-button" aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"} type="button" onClick={() => setDarkMode((value) => !value)}>{darkMode ? "☀" : "◐"}</button>
+        <button className="header-theme-button" aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"} type="button" onClick={toggleDarkMode}>{darkMode ? "☀" : "◐"}</button>
         <button className="header-profile-button" aria-label="Open login page" type="button" onClick={onLogin}><span className="header-profile-avatar">A</span></button>
       </div>
     </header>
