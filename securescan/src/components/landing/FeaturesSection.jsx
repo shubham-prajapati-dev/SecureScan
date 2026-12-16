@@ -4,24 +4,24 @@ function FeaturesSection() {
 
   const features = [
     {
-      icon: "🔍",
+      icon: "01",
       title: "Deep File Scanning",
       text: "Analyze files for malicious code, viruses, Trojans and suspicious behavior.",
     },
     {
-      icon: "🧬",
+      icon: "02",
       title: "Threat Detection",
       text: "Identify malware signatures and potentially dangerous file activity.",
     },
     {
-      icon: "⚡",
+      icon: "03",
       title: "Fast Analysis",
       text: "Get detailed security results quickly without complicated configuration.",
     },
     {
-      icon: "🗃️",
+      icon: "04",
       title: "Safe Quarantine",
-      text: "Isolate dangerous files so they cannot harm your system.",
+      text: "Review files marked for quarantine in your workspace.",
     },
   ];
 
