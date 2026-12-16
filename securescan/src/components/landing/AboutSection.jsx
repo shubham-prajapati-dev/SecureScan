@@ -30,18 +30,18 @@ function AboutSection() {
       <div className="about-stats">
 
         <div>
-          <strong>12K+</strong>
-          <span>Files Analyzed</span>
+          <strong>01</strong>
+          <span>Submit a file</span>
         </div>
 
         <div>
-          <strong>99.8%</strong>
-          <span>Detection Rate</span>
+          <strong>02</strong>
+          <span>Review detections</span>
         </div>
 
         <div>
-          <strong>24/7</strong>
-          <span>Protection</span>
+          <strong>03</strong>
+          <span>Save results</span>
         </div>
 
       </div>
