@@ -15,7 +15,7 @@ import ContactSupport from "../dashboardPages/ContactSupport";
 import Pricing from "../dashboardPages/Pricing";
 import Login from "../dashboardPages/Login";
 
-function DashboardPage({ selectedFile, onFileSelect, onHome }) {
+function DashboardPage({ selectedFile, onFileSelect, onHome, darkMode, toggleDarkMode }) {
   const [activePage, setActivePage] = useState("Dashboard");
   const showHeader = !["Pricing", "Login", "Documentation", "Contact Support"].includes(activePage);
   const openHelp = () => setActivePage("Help & Support");
@@ -24,7 +24,7 @@ function DashboardPage({ selectedFile, onFileSelect, onHome }) {
     <div className="dashboard-app">
       {activePage !== "Login" && <Sidebar activePage={activePage} setActivePage={setActivePage} onHome={onHome} />}
       <main className={activePage === "Login" ? "dashboard-main login-main" : "dashboard-main"}>
-        {showHeader && <DashboardHeader activePage={activePage} onLogin={() => setActivePage("Login")} />}
+        {showHeader && <DashboardHeader darkMode={darkMode} toggleDarkMode={toggleDarkMode} activePage={activePage} onLogin={() => setActivePage("Login")} />}
         {activePage === "Dashboard" && <DashboardHome selectedFile={selectedFile} onFileSelect={onFileSelect} />}
         {activePage === "Scan Files" && <ScanFiles selectedFile={selectedFile} onFileSelect={onFileSelect} />}
         {activePage === "Scan History" && <ScanHistory />}
