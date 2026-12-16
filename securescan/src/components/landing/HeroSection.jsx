@@ -20,20 +20,15 @@ function HeroSection({ onFileSelect, onGetStarted }) {
     <section className="landing-hero">
       <div className="hero-left">
         <div className="security-badge">
-          🛡️ Advanced File Protection
+          FILE SECURITY / THREAT ANALYSIS
         </div>
 
         <h1>
-          Detect.
-          <br />
-          <span>Protect.</span>
-          <br />
-          Stay Secure.
+          Inspect files.<br /><span>Understand threats.</span>
         </h1>
 
         <p>
-          SecureScan analyzes your files for malware, viruses, Trojans and
-          other malicious threats before they can harm your system.
+          Analyze suspicious files with VirusTotal and review detection results before deciding how to handle them.
         </p>
 
         <button
@@ -41,7 +36,7 @@ function HeroSection({ onFileSelect, onGetStarted }) {
           type="button"
           onClick={onGetStarted}
         >
-          Get Started →
+          Open workspace →
         </button>
 
         <input
@@ -52,9 +47,9 @@ function HeroSection({ onFileSelect, onGetStarted }) {
         />
 
         <div className="landing-trust">
-          <span>✓ Secure scanning</span>
-          <span>✓ Threat detection</span>
-          <span>✓ Fast analysis</span>
+          <span>File analysis</span>
+          <span>Detection reports</span>
+          <span>Scan history</span>
         </div>
       </div>
 
